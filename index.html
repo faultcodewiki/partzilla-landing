@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partzilla API Alternative & Bulk OEM Parts Price Scraper | Industrial Data Labs</title>
+  <meta name="description" content="Extract live OEM motorcycle, ATV, UTV & marine parts pricing and stock availability from Partzilla.com in bulk. Export Yamaha, Honda, Kawasaki & Polaris SKUs to CSV, Excel, or JSON." />
+  <link rel="canonical" href="https://partzilla.faultcodewiki.com/" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Partzilla Bulk OEM Parts Price & Stock Scraper (API Alternative)" />
+  <meta property="og:description" content="Automate bulk OEM part number lookups on Partzilla.com. Real-time USD pricing, stock status, brand, and direct URLs via REST API or CSV export." />
+  <meta property="og:url" content="https://partzilla.faultcodewiki.com/" />
+
+  <!-- Structured Data for Google & AI Search Robots -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Partzilla OEM Parts Price & Stock Scraper",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Cloud / Web / REST API",
+        "url": "https://apify.com/faultcodewiki/partzilla-scraper",
+        "description": "Cloud-based Partzilla API alternative that extracts real-time OEM powersports and marine parts pricing, availability, brand, and product URLs by part number.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0.015",
+          "priceCurrency": "USD",
+          "description": "Pay-per-event pricing: $15.00 per 1,000 part results ($0.015 per lookup)"
+        },
+        "creator": {
+          "@type": "Organization",
+          "name": "Industrial Data Labs",
+          "url": "https://faultcodewiki.com"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Partzilla offer an official public API for OEM parts pricing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, Partzilla does not provide an open public API for bulk price or stock checks. The Partzilla OEM Parts Scraper on Apify acts as a ready-to-use API endpoint and CSV/Excel exporter for live SKU lookups."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which OEM powersports and marine brands are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All major OEM catalogs hosted on Partzilla.com are supported, including Yamaha, Honda, Kawasaki, Suzuki, Polaris, Can-Am, Sea-Doo, Ski-Doo, and Mercury Marine."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I export Partzilla prices directly to Excel, CSV, or Google Sheets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Paste a list of OEM part numbers in the cloud console and download structured results directly as CSV, Excel (.xlsx), or JSON, or automate schedules via Make, n8n, Zapier, or Python."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #24324f;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --code-bg: #070b14;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      background: rgba(11, 17, 32, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 0.75rem;
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; color: var(--muted); align-items: center; }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      padding: 13px 24px;
+      border-radius: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-sm { padding: 8px 16px; font-size: 0.88rem; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--card); }
+
+    .hero { padding: 76px 0 56px; text-align: center; }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      max-width: 860px;
+      margin: 16px auto 20px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.12rem;
+      max-width: 720px;
+      margin: 0 auto 32px;
+    }
+    .cta-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .sub-note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.75rem; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .section-lead { color: var(--muted); margin-bottom: 32px; max-width: 700px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .code-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: rgba(255, 255, 255, 0.03); color: var(--muted); font-weight: 600; }
+    .pill-stock {
+      color: var(--green);
+      background: rgba(34, 197, 94, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+    .faq-item h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .faq-item p { color: var(--muted); font-size: 0.95rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>Industrial Data Labs</span>
+        <span class="badge">Partzilla API Tool</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#sample">Live Sample</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://apify.com/faultcodewiki/partzilla-scraper" target="_blank" rel="noopener" class="btn btn-sm">Launch on Apify &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <span class="badge">No-Browser High-Speed OEM Lookup</span>
+      <h1>Bulk Partzilla OEM Parts Price &amp; Stock Scraper</h1>
+      <p>
+        Check hundreds or thousands of <strong>Yamaha, Honda, Kawasaki, Suzuki, Polaris, Can-Am &amp; Mercury</strong> OEM part numbers in minutes. Export clean live pricing and warehouse availability straight to <strong>CSV, Excel, JSON, or REST API</strong>.
+      </p>
+      <div class="cta-group">
+        <a href="https://apify.com/faultcodewiki/partzilla-scraper" target="_blank" rel="noopener" class="btn">Try Partzilla Scraper on Apify &rarr;</a>
+        <a href="#sample" class="btn btn-outline">View Sample Output</a>
+      </div>
+      <div class="sub-note">Pay-per-result ($15 / 1,000 lookups) &bull; Built-in US Residential Proxy routing &bull; Zero charge on blocked errors</div>
+    </div>
+
+    <section id="sample">
+      <h2>Verified Multi-Brand Live Output</h2>
+      <p class="section-lead">Paste a list of OEM part numbers (MPNs) and receive standardized pricing and stock availability across powersports and marine catalogs.</p>
+
+      <div style="overflow-x:auto; margin-bottom: 28px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Part Number</th>
+              <th>Brand</th>
+              <th>OEM Description</th>
+              <th>Live Price</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>90105-106A3-00</code></td>
+              <td>YAMAHA</td>
+              <td>YAMAHA OEM BOLT, FLANGE</td>
+              <td><strong>$9.89</strong> USD</td>
+              <td><span class="pill-stock">In Stock</span></td>
+            </tr>
+            <tr>
+              <td><code>15400-PLM-A02</code></td>
+              <td>HONDA</td>
+              <td>HONDA OEM FILTER, OIL</td>
+              <td><strong>$8.95</strong> USD</td>
+              <td><span class="pill-stock">In Stock</span></td>
+            </tr>
+            <tr>
+              <td><code>16097-0008</code></td>
+              <td>KAWASAKI</td>
+              <td>KAWASAKI OEM OIL FILTER</td>
+              <td><strong>$11.46</strong> USD</td>
+              <td><span class="pill-stock">In Stock</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-grid">
+        <div>
+          <div class="code-label">1. Input JSON (Bulk Part Numbers)</div>
+          <pre>{
+  "partNumbers": [
+    "90105-106A3-00",
+    "15400-PLM-A02",
+    "16097-0008"
+  ],
+  "proxyConfiguration": {
+    "useApifyProxy": true
+  }
+}</pre>
+        </div>
+        <div>
+          <div class="code-label">2. Clean JSON / API Output</div>
+          <pre>{
+  "query": "15400-PLM-A02",
+  "partNumber": "15400-PLM-A02",
+  "title": "HONDA OEM FILTER, OIL | 15400-PLM-A02",
+  "brand": "HONDA",
+  "price": 8.95,
+  "currency": "USD",
+  "availability": "In Stock",
+  "url": "https://www.partzilla.com/product/honda/15400-PLM-A02",
+  "status": "found"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Built for Dealerships, Repair Shops &amp; eBay/Amazon Resellers</h2>
+      <p class="section-lead">Eliminate manual tab-by-tab OEM catalog checks and keep marketplace listings synced with real warehouse stock.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>eBay Motors &amp; Shopify Repricing</h3>
+          <p>Automatically monitor OEM retail price shifts and stock status so you never sell an out-of-stock or underpriced powersports part.</p>
+        </div>
+        <div class="card">
+          <h3>Instant Rebuild BOM Quoting</h3>
+          <p>Upload complete engine, ATV, UTV, or outboard motor repair part lists and calculate accurate customer parts estimates in seconds.</p>
+        </div>
+        <div class="card">
+          <h3>Plug-and-Play API &amp; No-Code</h3>
+          <p>Trigger scheduled runs from Python, Node.js, Make, n8n, Zapier, or Google Sheets using the official Apify REST API.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Does Partzilla have an official public API?</h3>
+        <p>No. Partzilla does not provide an open public API for external bulk price or stock checks. This cloud scraper acts as a structured API alternative returning clean JSON, CSV, or Excel datasets.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do I need to supply my own proxies?</h3>
+        <p>No. Leaving the proxy configuration on default automatically routes lookups through US Residential proxies to handle anti-bot protections seamlessly.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What happens if a lookup encounters a temporary network block?</h3>
+        <p>Failed or blocked requests are filtered out prior to dataset storage so Pay-Per-Event result charges only apply to completed lookups.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="https://apify.com/faultcodewiki/partzilla-scraper" target="_blank" rel="noopener">Partzilla Scraper (Apify)</a>
+        <a href="https://parts.faultcodewiki.com">Auto OEM Parts Scraper</a>
+        <a href="https://misumi.faultcodewiki.com">MISUMI Industrial Scraper</a>
+        <a href="https://bom.faultcodewiki.com">BOM Tools</a>
+        <a href="https://faultcodewiki.com">FaultCodeWiki</a>
+      </div>
+      <p>&copy; 2026 Industrial Data Labs. Independent data automation tool; not affiliated with or endorsed by Partzilla.com.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
